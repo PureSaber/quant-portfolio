@@ -1,5 +1,16 @@
 # Quant Research Portfolio
 
+## 第一次核对组合
+
+在仓库根目录按 [Quick start](#quick-start) 安装锁定环境，保留 cvxpy 1.7.5。
+运行 `quant-portfolio status --config configs/factor_allocator_smoke.yaml`，用随仓样例查看
+`combined_weights`、`total_nav` 和时间警告。省略 `--out` 只在终端显示结果。
+要从预期收益和历史收益求权重，查看 `quant-portfolio optimize --help`。
+需核对同一笔资金的连续盈亏时，改用[共享账户演示](docs/CONTINUOUS_CAPITAL.md)。
+
+**Studio** 接入点是 A 股四类因子模板 `a-share-four-factor`。上游 A 股仓可调用组合求解和整数手数修复。
+先核对当次配置、目标权重及成交记录，避免把静态净值汇总当作共享资金回测。
+
 The legacy CSV allocator requires NAVs at one common snapshot time by default.
 Set `as_of` for a historical cutoff and `max_nav_age_days` to explicitly permit older NAVs;
 carried values are reported with warnings and their age. Holdings must be unique by symbol,

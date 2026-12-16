@@ -1,5 +1,9 @@
 # Quant Research Portfolio
 
+## 多策略历史回放
+
+[组合研究与复跑说明](docs/STRATEGY_REPLAY.md)用同一笔模拟本金比较八种配置，逐项拆出金银、外币折算和费用。可从现有净收益表运行，也可用本地研究快照生成 Studio 组合面板与可恢复账本。
+
 ## 第一次核对组合
 
 在仓库根目录按 [Quick start](#quick-start) 安装锁定环境，保留 cvxpy 1.7.5。

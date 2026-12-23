@@ -118,8 +118,23 @@ def plan(returns, benchmark, calendar, closed, window=26, interval=4, budget=Non
     return schedule
 
 
+def _funded_delta(units, desired, prices, cash, rate, integer):
+    """Settle sales first. Only scale new purchases when two-sided fees need it."""
+    delta = desired - units
+    sales = np.maximum(-delta, 0)
+    buys = np.maximum(delta, 0)
+    available = cash + (sales @ prices) * (1 - rate)
+    required = (buys @ prices) * (1 + rate)
+    if required <= available:
+        return delta
+    buys *= available / required
+    if integer:
+        buys = np.floor(buys)
+    return buys - sales
+
+
 def replay(returns, targets, *, fee_bp=5, reserve=0.01, capital=10_000_000, integer=False):
-    """Trade after marking. Targets are fractions of pre-fee NAV, buys and sells pay fees."""
+    """Reserve cash before fees. Pro-rate unaffordable buys after funding all sales."""
     validate(returns)
     rate = fee_bp / 10000
     if not (0 <= rate <= reserve < 1 and np.isfinite(capital) and capital > 0):
@@ -147,13 +162,16 @@ def replay(returns, targets, *, fee_bp=5, reserve=0.01, capital=10_000_000, inte
             desired = before * (1 - reserve) * w / prices
             if integer:
                 desired = np.floor(desired)
-            delta = desired - units
-            units = desired
+            delta = _funded_delta(units, desired, prices, cash, rate, integer)
+            units = units + delta
         traded = np.abs(delta) @ prices
         fees = traded * rate
         cash -= delta @ prices + fees
+        # A fully funded purchase can leave a negative floating-point residue.
+        if -8 * np.spacing(before) <= cash < 0:
+            cash = 0.0
         nav = cash + units @ prices
-        if cash < -1e-6 or not np.isclose(nav - prev, pnl.sum() - fees, atol=1e-6, rtol=1e-10):
+        if cash < 0 or not np.isclose(nav - prev, pnl.sum() - fees, atol=1e-6, rtol=1e-10):
             raise ArithmeticError("cash or NAV did not reconcile")
         row = {
             "date": date,

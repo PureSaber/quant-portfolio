@@ -62,6 +62,33 @@ def test_no_free_rebalancing():
     assert all(lots.cash == 200)
 
 
+@pytest.mark.parametrize("rate", [0.0005, 0.01])
+def test_switch_funds_both_fees_without_borrowing(rate):
+    r = sample().iloc[:3] * 0
+    targets = dict(zip(r.index, [[1, 0, 0], [0, 0.25, 0.75], [0, 0, 0]], strict=True))
+    path = replay(r, targets, capital=100000, reserve=rate, fee_bp=rate * 10000)
+    sale = 100000 * (1 - rate)
+    affordable = (100000 - 2 * sale * rate) / (1 + rate)
+    assert path.cash.min() >= 0
+    assert path.cash.iloc[1] == pytest.approx(0, abs=1e-8)
+    assert path.trade_a.iloc[1] == pytest.approx(-sale / 100)
+    assert path.trade_b.iloc[1] == pytest.approx(affordable / 400)
+    assert path.trade_c.iloc[1] == pytest.approx(3 * affordable / 400)
+    assert path.fee.iloc[1] == pytest.approx((sale + affordable) * rate)
+    assert path.cash.iloc[-1] == pytest.approx(100000 - path.fee.sum())
+
+
+def test_integer_switch_keeps_existing_units_and_rounds_down_buys():
+    r = sample().iloc[:2] * 0
+    targets = {r.index[0]: [1, 0, 0], r.index[1]: [0.1, 0.9, 0]}
+    path = replay(r, targets, capital=100000, reserve=0.01, fee_bp=100, integer=True)
+    # 990 units initially, then keep 98. Cash after selling 892 is 88318.
+    assert path.units_a.tolist() == [990, 98]
+    assert path.units_b.tolist() == [0, 874]
+    assert path.cash.iloc[-1] == pytest.approx(44)
+    assert path.nav.iloc[-1] == pytest.approx(100000 - path.fee.sum())
+
+
 def test_ex_post_risk_rows_and_rolling():
     r = sample()
     d = dependence(r, r.a < 0)

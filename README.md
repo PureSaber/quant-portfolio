@@ -1,5 +1,17 @@
 # Quant Research Portfolio
 
+## 多策略历史回放
+
+[组合研究与复跑说明](docs/STRATEGY_REPLAY.md)用同一笔模拟本金比较八种配置，逐项拆出金银、外币折算和费用。可从现有净收益表运行，也可用本地研究快照生成 Studio 组合面板与可恢复账本。
+
+按下方 Quick start 安装后，用合成周收益试跑全部八种配置与三个对照。示例无需下载行情或安装私有策略仓库。输出目录须为新目录。
+
+```bash
+python scripts/run_strategy_demo.py --out state/strategy-demo
+```
+
+打开 `comparison.csv` 比较净收益和回撤，查看 `paths.csv` 核对每周的持仓、现金与费用。
+
 ## 第一次核对组合
 
 在仓库根目录按 [Quick start](#quick-start) 安装锁定环境，保留 cvxpy 1.7.5。
@@ -31,7 +43,7 @@ A small, reviewable portfolio of quantitative-research engineering patterns:
 - causal cross-asset long/short target construction with QExec order suggestions;
 - reproducible YAML-driven runs, tests, and machine-readable artifacts.
 
-> **Disclosure:** every market series and demonstration result in this repository is synthetic. This repository contains no employer data, client data, real trades, internal strategy parameters, or claims of live investment performance.
+> **Data scope** · The standalone demos use synthetic data. The strategy replay report summarizes historical simulations from separate local datasets. Raw market data, private holdings and account journals are excluded. No results represent live trading.
 
 ## What this demonstrates
 

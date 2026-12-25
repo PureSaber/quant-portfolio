@@ -243,7 +243,8 @@ def standalone(req, root, out):
         series = frame.loc[frame.asset == asset].pivot(
             index="date", columns="policy", values="net_bp"
         )
-        lines = (1 + series[["net", "reset"]] / 10000).cumprod(skipna=False)
+        # dynamic_carry reports daily P&L in basis points of fixed starting capital.
+        lines = 1 + series[["net", "reset"]].cumsum(skipna=False) / 10000
         lines.loc[lines.index.min() - pd.Timedelta(days=1)] = 1
         lines = lines.sort_index()
     else:
@@ -257,6 +258,7 @@ def standalone(req, root, out):
     lines.to_csv(out / "path.csv")
     return {
         "kind": key,
+        **({"pnl_basis": "fixed_capital"} if key == "crypto" else {}),
         "hashes": {file.name: digest(file)},
         "chart": [
             [str(i.date()), a, b] for i, (a, b) in zip(lines.index, lines.values, strict=True)

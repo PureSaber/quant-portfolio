@@ -331,3 +331,5 @@ validation; holdings without eligible scores retain their original allocation.
 - This code is educational and is not investment advice.
 
 See [Disclosure and data policy](docs/DISCLOSURE.md) and [Architecture](docs/ARCHITECTURE.md).
+
+[Studio 组合离线样例、工作区依赖与输入格式](docs/STUDIO_REPLAY.md)

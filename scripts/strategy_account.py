@@ -16,7 +16,7 @@ from quant_studio.nav import comparison_fragment, parse_nav_csv
 from quant_portfolio.continuous_study import _account
 
 
-def loss_limit(sample, weights, audit):
+def loss_limit(sample, weights, audit, *, limit_fraction=0.03):
     # Chain only observed increments. No return assigned to the calendar gap.
     levels = (1 + sample).cumprod()
     baseline = (sample.index[0] - pd.Timedelta(weeks=1)).tz_localize("UTC")
@@ -33,7 +33,7 @@ def loss_limit(sample, weights, audit):
     # Loss is the largest observed one-week decline. Never increase exposure.
     shock = (-sample.min()).clip(lower=0.001)
     for i, k in enumerate(sample):
-        limit = 0.03 * float(shares[k])
+        limit = limit_fraction * float(shares[k])
         weights[i] = min(weights[i], limit / shock[k])
         audit.append(
             {
